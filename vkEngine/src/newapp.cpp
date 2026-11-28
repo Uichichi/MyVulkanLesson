@@ -96,7 +96,7 @@ namespace vkEG {
 
         auto cube = Object::createObject();
         cube.model_ = model;
-        cube.transform_.transLation = {.0f,.0f,.5f};
+        cube.transform_.translation = {.0f,.0f,.5f};
         cube.transform_.scale = {.5f,.5f,.5f};
 
         objects.push_back(std::move(cube));
