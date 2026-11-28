@@ -2,7 +2,6 @@
 
 #include "vkEngine/window.hpp"
 
-#include <string>
 #include <vector>
 
 namespace vkEG {
@@ -109,4 +108,4 @@ class Device {
         VK_KHR_SWAPCHAIN_EXTENSION_NAME};
 };
 
-} // namespace vkEG
+}

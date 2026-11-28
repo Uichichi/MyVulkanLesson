@@ -21,20 +21,20 @@ namespace vkEG {
     }
 
     void Renderer::createCommandBuffers(){
-        commandBuffers.resize(Swapchain::MAX_FRAMES_IN_FLIGHT);
+        commandBuffers_.resize(Swapchain::MAX_FRAMES_IN_FLIGHT);
 
         vk::CommandBufferAllocateInfo allocInfo;
 
         allocInfo.setLevel(vk::CommandBufferLevel::ePrimary)
                  .setCommandPool(device_.getCommandPool())
-                 .setCommandBufferCount(static_cast<uint32_t>(commandBuffers.size()));
+                 .setCommandBufferCount(static_cast<uint32_t>(commandBuffers_.size()));
 
-        commandBuffers = device_.device().allocateCommandBuffers(allocInfo);
+        commandBuffers_ = device_.device().allocateCommandBuffers(allocInfo);
     }
 
     void Renderer::freeCommandBuffers(){
-        device_.device().freeCommandBuffers(device_.getCommandPool(),static_cast<uint32_t>(commandBuffers.size()),commandBuffers.data());
-        commandBuffers.clear();
+        device_.device().freeCommandBuffers(device_.getCommandPool(),static_cast<uint32_t>(commandBuffers_.size()),commandBuffers_.data());
+        commandBuffers_.clear();
     };
 
     // 等待窗口尺寸有效且设备空闲后重建交换链，检查渲染通道兼容性。
@@ -57,8 +57,8 @@ namespace vkEG {
     }
 
     vk::CommandBuffer Renderer::beginFrame(){
-        assert(!isFrameStarted && "Cannot begin a frame while a frame is in progress");
-        auto result = swapchain_->acquireNextImage(&currentImageIndex);
+        assert(!isFrameStarted_ && "Cannot begin a frame while a frame is in progress");
+        auto result = swapchain_->acquireNextImage(&currentImageIndex_);
         if (result == vk::Result::eErrorOutOfDateKHR) {
             recreateSwapchain();
             return nullptr;
@@ -67,32 +67,32 @@ namespace vkEG {
             std::cout << "Failed to acquire swapchain image" << std::endl;
             return nullptr;
         }
-        isFrameStarted = true;
+        isFrameStarted_ = true;
         auto commandBuffer = getCurrentCommandBuffer();
         vk::CommandBufferBeginInfo beginInfo;
         commandBuffer.begin(beginInfo);
         return commandBuffer;
     };
     void Renderer::endFrame(){
-        assert(isFrameStarted && "Cannot end a frame when no frame is in progress");
+        assert(isFrameStarted_ && "Cannot end a frame when no frame is in progress");
         auto commandBuffer = getCurrentCommandBuffer();
         commandBuffer.end();
-        auto result = swapchain_->submitCommandBuffers(&commandBuffer, &currentImageIndex);
+        auto result = swapchain_->submitCommandBuffers(&commandBuffer, &currentImageIndex_);
         if (result == vk::Result::eErrorOutOfDateKHR || result == vk::Result::eSuboptimalKHR || window_.wasWindowResized()) {
             window_.resetWindowResizedFlag();
             recreateSwapchain();
         } else if (result != vk::Result::eSuccess) {
             std::cout << "Failed to present swapchain image" << std::endl;
         }
-        isFrameStarted = false;
-        currentFrameIndex = (currentFrameIndex + 1) % Swapchain::MAX_FRAMES_IN_FLIGHT;
+        isFrameStarted_ = false;
+        currentFrameIndex_ = (currentFrameIndex_ + 1) % Swapchain::MAX_FRAMES_IN_FLIGHT;
     };
     void Renderer::beginSwapchainRenderPass(vk::CommandBuffer commandBuffer){
-        assert(isFrameStarted && "Cannot begin a render pass outside a frame");
+        assert(isFrameStarted_ && "Cannot begin a render pass outside a frame");
         assert(commandBuffer == getCurrentCommandBuffer() && "begin renderpass on commandBuffer from different frame");
         vk::RenderPassBeginInfo renderPassInfo;
         renderPassInfo.setRenderPass(swapchain_->getRenderPass())
-                      .setFramebuffer(swapchain_->getFramebuffer(currentImageIndex))
+                      .setFramebuffer(swapchain_->getFramebuffer(currentImageIndex_))
                       .setRenderArea({0,0})
                       //也可以vk::Rect2D{}
                       // .setOffset({0, 0})
@@ -123,7 +123,7 @@ namespace vkEG {
         commandBuffer.setScissor(0, scissor);
     };
     void Renderer::endSwapchainRenderPass(vk::CommandBuffer commandBuffer){
-        assert(isFrameStarted && "Cannot end a render pass outside a frame");
+        assert(isFrameStarted_ && "Cannot end a render pass outside a frame");
         assert(commandBuffer == getCurrentCommandBuffer() && "end renderpass on commandBuffer from different frame");
         commandBuffer.endRenderPass();
     };

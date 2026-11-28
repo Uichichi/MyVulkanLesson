@@ -26,7 +26,7 @@ namespace vkEG {
             glfwPollEvents();
             if(auto commandBuffer = appRenderer.beginFrame()){
                 appRenderer.beginSwapchainRenderPass(commandBuffer);
-                simpleRendersystem.renderObjects(commandBuffer, objects);
+                simpleRendersystem.renderObjects(commandBuffer, appObjects);
                 appRenderer.endSwapchainRenderPass(commandBuffer);
                 appRenderer.endFrame();
             }
@@ -99,7 +99,7 @@ namespace vkEG {
         cube.transform_.translation = {.0f,.0f,.5f};
         cube.transform_.scale = {.5f,.5f,.5f};
 
-        objects.push_back(std::move(cube));
+        appObjects.push_back(std::move(cube));
     };
 
 }

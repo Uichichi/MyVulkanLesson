@@ -15,9 +15,9 @@ namespace vkEG{
         createGraphicsPipeline(configInfo,vertFilepath,fragFilepath);
     };
     Pipeline::~Pipeline(){
-        device_.device().destroyShaderModule(vertShaderModule);
-        device_.device().destroyShaderModule(fragShaderModule);
-        device_.device().destroyPipeline(graphicsPipeline);
+        device_.device().destroyShaderModule(vertShaderModule_);
+        device_.device().destroyShaderModule(fragShaderModule_);
+        device_.device().destroyPipeline(graphicsPipeline_);
     };
     std::vector<char> Pipeline::readFile(const std::string& filepath){
         std::ifstream file{filepath,std::ios::ate|std::ios::binary};
@@ -39,8 +39,8 @@ namespace vkEG{
         auto vertCode = readFile(vertFilepath);
         auto fragCode = readFile(fragFilepath);
 
-        createShaderModle(vertCode, vertShaderModule);
-        createShaderModle(fragCode, fragShaderModule);
+        createShaderModle(vertCode, vertShaderModule_);
+        createShaderModle(fragCode, fragShaderModule_);
 
         if (configInfo.renderPass == nullptr || configInfo.pipelineLayout == nullptr) {
             return;
@@ -49,11 +49,11 @@ namespace vkEG{
         vk::PipelineShaderStageCreateInfo shaderStages[] = {
             vk::PipelineShaderStageCreateInfo{}
                 .setStage(vk::ShaderStageFlagBits::eVertex)
-                .setModule(vertShaderModule)
+                .setModule(vertShaderModule_)
                 .setPName("main"),
             vk::PipelineShaderStageCreateInfo{}
                 .setStage(vk::ShaderStageFlagBits::eFragment)
-                .setModule(fragShaderModule)
+                .setModule(fragShaderModule_)
                 .setPName("main")
         };
         auto bindingDescriputions = Model::Vertex::getBindingDescriputions();
@@ -89,7 +89,7 @@ namespace vkEG{
                     .setPDynamicState(&configInfo.dynamicStateInfo);
 
         auto result = device_.device().createGraphicsPipeline(nullptr, pipelineInfo);
-        graphicsPipeline = result.value;
+        graphicsPipeline_ = result.value;
     };
     void Pipeline::createShaderModle(const std::vector<char>& code,vk::ShaderModule& shaderModule){
         vk::ShaderModuleCreateInfo createInfo;
@@ -162,6 +162,6 @@ namespace vkEG{
                                        .setFlags({});
         };
         void Pipeline::bind(vk::CommandBuffer commandBuffer){
-            commandBuffer.bindPipeline(vk::PipelineBindPoint::eGraphics, graphicsPipeline);
+            commandBuffer.bindPipeline(vk::PipelineBindPoint::eGraphics, graphicsPipeline_);
         };
 };

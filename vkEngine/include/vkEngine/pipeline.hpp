@@ -41,8 +41,8 @@ namespace vkEG {
             void createShaderModle(const std::vector<char>& code,vk::ShaderModule& shaderModule);
             
             Device& device_;
-            vk::Pipeline graphicsPipeline;
-            vk::ShaderModule vertShaderModule;
-            vk::ShaderModule fragShaderModule;
+            vk::Pipeline graphicsPipeline_;
+            vk::ShaderModule vertShaderModule_;
+            vk::ShaderModule fragShaderModule_;
     };
 }

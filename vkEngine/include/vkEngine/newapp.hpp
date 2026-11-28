@@ -1,11 +1,8 @@
 #pragma once
 
-#include "vulkan/vulkan.hpp"
 #include <GLFW/glfw3.h>
 
 #include <vector>
-#include "memory"
-
 
 #include "vkEngine/device.hpp"
 #include "vkEngine/window.hpp"
@@ -33,7 +30,7 @@ namespace vkEG {
             Device appDevice{appWindow};
             Renderer appRenderer{appWindow,appDevice};
 
-            std::vector<Object> objects;
+            std::vector<Object> appObjects;
     };
 
 }

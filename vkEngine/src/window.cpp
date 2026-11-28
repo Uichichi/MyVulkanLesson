@@ -34,7 +34,7 @@ namespace vkEG {
     void Window::framebufferResizeCallback(GLFWwindow *window,int width,int height){
         auto window_ = reinterpret_cast<Window*>(glfwGetWindowUserPointer(window));
 
-        window_->framebufferResized = true;
+        window_->framebufferResized_ = true;
         window_->width_ = width;
         window_->height_ =  height;
     };

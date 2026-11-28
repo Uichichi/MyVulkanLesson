@@ -10,6 +10,7 @@ layout(push_constant) uniform Push{
     vec3 color;
 }push;
 void main(){
+    //会自动除以最右下角分量
     gl_Position = push.transform * vec4(position,1.0);
     
     fragColor = color;
