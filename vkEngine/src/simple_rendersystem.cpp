@@ -14,8 +14,7 @@
 
 namespace vkEG {
     struct SimplePushConstantData{
-        glm::mat2 transform{1.f};
-        glm::vec2 offset;
+        glm::mat4 transform{1.f};
         //要求字节对齐
         alignas(16)
         glm::vec3 color;
@@ -56,18 +55,20 @@ namespace vkEG {
         pipeline_->bind(commandBuffer);
 
         for (auto& obj: objects) {
-            obj.transform2d.rotation = glm::mod(obj.transform2d.rotation + 0.01f,glm::two_pi<float>());
+            //绕y轴旋转
+            obj.transform_.rotation.y = glm::mod(obj.transform_.rotation.y + 0.001f,glm::two_pi<float>());
+            //绕x轴旋转
+            obj.transform_.rotation.x = glm::mod(obj.transform_.rotation.x + 0.0005f,glm::two_pi<float>());
 
             SimplePushConstantData push{};
-            push.offset = obj.transform2d.transLation;
             //颜色从深蓝到浅蓝
-            push.color = obj.color;
-            push.transform = obj.transform2d.mat2();
+            push.color = obj.color_;
+            push.transform = obj.transform_.mat4();
             //推送常量通常用于存储变换矩阵
             commandBuffer.pushConstants(pipelineLayout_,vk::ShaderStageFlagBits::eVertex|vk::ShaderStageFlagBits::eFragment,0,sizeof(SimplePushConstantData),&push);
 
-            obj.model->bind(commandBuffer);
-            obj.model->draw(commandBuffer);
+            obj.model_->bind(commandBuffer);
+            obj.model_->draw(commandBuffer);
         }
     };
 

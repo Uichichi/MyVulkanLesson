@@ -1,4 +1,6 @@
 #include "vkEngine/newapp.hpp"
+#include "vkEngine/model.hpp"
+#include "vkEngine/object.hpp"
 #include "vkEngine/simple_rendersystem.hpp"
 
 
@@ -32,23 +34,72 @@ namespace vkEG {
         appDevice.device().waitIdle();
     };
 
-    void NewApp::loadObjects(){
+    std::unique_ptr<Model> createCubeModel(Device& device, glm::vec3 offset) {
         std::vector<Model::Vertex> vertices{
-            {{0.0f,-0.5f},{1.0f,0.0f,0.0f}},
-            {{0.5f,0.5f},{0.0f,1.0f,0.0f}},
-            {{-0.5f,0.5f},{0.0f,0.0f,1.0f}}
-        };
-        auto model = std::make_shared<Model>(appDevice,vertices);
+        // left face (white)
+    {{-.5f, -.5f, -.5f}, {.9f, .9f, .9f}},
+    {{-.5f, .5f, .5f}, {.9f, .9f, .9f}},
+    {{-.5f, -.5f, .5f}, {.9f, .9f, .9f}},
+    {{-.5f, -.5f, -.5f}, {.9f, .9f, .9f}},
+    {{-.5f, .5f, -.5f}, {.9f, .9f, .9f}},
+    {{-.5f, .5f, .5f}, {.9f, .9f, .9f}},
 
-        auto triangle = Object::createObject();
-        triangle.model = model;
-        triangle.color = {.1f,.8f,.1f};
-        triangle.transform2d.transLation.x = .2f;
-        triangle.transform2d.scale  ={2.f,.5f};
-        //vulkan的y轴和常规数学相反，y在x轴上是负数
-        triangle.transform2d.rotation = .25f * glm::two_pi<float>();
+        // right face (yellow)
+    {{.5f, -.5f, -.5f}, {.8f, .8f, .1f}},
+    {{.5f, .5f, .5f}, {.8f, .8f, .1f}},
+    {{.5f, -.5f, .5f}, {.8f, .8f, .1f}},
+    {{.5f, -.5f, -.5f}, {.8f, .8f, .1f}},
+   {{.5f, .5f, -.5f}, {.8f, .8f, .1f}},
+   {{.5f, .5f, .5f}, {.8f, .8f, .1f}},
 
-        objects.push_back(std::move(triangle));
+        // top face (orange, remember y axis points down)
+   {{-.5f, -.5f, -.5f}, {.9f, .6f, .1f}},
+   {{.5f, -.5f, .5f}, {.9f, .6f, .1f}},
+   {{-.5f, -.5f, .5f}, {.9f, .6f, .1f}},
+   {{-.5f, -.5f, -.5f}, {.9f, .6f, .1f}},
+   {{.5f, -.5f, -.5f}, {.9f, .6f, .1f}},
+   {{.5f, -.5f, .5f}, {.9f, .6f, .1f}},
+
+        // bottom face (red)
+   {{-.5f, .5f, -.5f}, {.8f, .1f, .1f}},
+   {{.5f, .5f, .5f}, {.8f, .1f, .1f}},
+   {{-.5f, .5f, .5f}, {.8f, .1f, .1f}},
+   {{-.5f, .5f, -.5f}, {.8f, .1f, .1f}},
+   {{.5f, .5f, -.5f}, {.8f, .1f, .1f}},
+   {{.5f, .5f, .5f}, {.8f, .1f, .1f}},
+
+        // nose face (blue)
+   {{-.5f, -.5f, 0.5f}, {.1f, .1f, .8f}},
+   {{.5f, .5f, 0.5f}, {.1f, .1f, .8f}},
+   {{-.5f, .5f, 0.5f}, {.1f, .1f, .8f}},
+   {{-.5f, -.5f, 0.5f}, {.1f, .1f, .8f}},
+   {{.5f, -.5f, 0.5f}, {.1f, .1f, .8f}},
+   {{.5f, .5f, 0.5f}, {.1f, .1f, .8f}},
+
+        // tail face (green)
+   {{-.5f, -.5f, -0.5f}, {.1f, .8f, .1f}},
+   {{.5f, .5f, -0.5f}, {.1f, .8f, .1f}},
+   {{-.5f, .5f, -0.5f}, {.1f, .8f, .1f}},
+   {{-.5f, -.5f, -0.5f}, {.1f, .8f, .1f}},
+   {{.5f, -.5f, -0.5f}, {.1f, .8f, .1f}},
+   {{.5f, .5f, -0.5f}, {.1f, .8f, .1f}},
+
+    };
+    for(auto& v : vertices){
+        v.position += offset;
+    }
+    return std::make_unique<Model>(device, vertices);
+}
+
+    void NewApp::loadObjects(){
+        std::shared_ptr<Model> model = createCubeModel(appDevice, {.0f,.0f,.0f});
+
+        auto cube = Object::createObject();
+        cube.model_ = model;
+        cube.transform_.transLation = {.0f,.0f,.5f};
+        cube.transform_.scale = {.5f,.5f,.5f};
+
+        objects.push_back(std::move(cube));
     };
 
 }

@@ -48,7 +48,7 @@ namespace vkEG {
         std::vector<vk::VertexInputAttributeDescription> attributeDescriputions(2);
         attributeDescriputions[0].binding = 0;
         attributeDescriputions[0].location = 0;
-        attributeDescriputions[0].format = vk::Format::eR32G32Sfloat;
+        attributeDescriputions[0].format = vk::Format::eR32G32B32Sfloat;
         attributeDescriputions[0].offset = offsetof(Vertex, position);
 
         attributeDescriputions[1].binding = 0;

@@ -7,3 +7,6 @@ CMakeCache.txt
 *.spv
 .clangd
 .glsld
+/docs/
+.cache
+.serena
