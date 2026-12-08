@@ -20,6 +20,7 @@ namespace vkEG {
             Renderer& operator=(const Renderer&) = delete;
 
             vk::RenderPass getSwapchainRenderPass() const {return swapchain_->getRenderPass();}
+            float getAspectRatio() const {return swapchain_->extentAspectRatio();}
             bool isFrameInProgress() const{return isFrameStarted_;};
             vk::CommandBuffer getCurrentCommandBuffer() const {
                 assert(isFrameStarted_ && "Cannot get command buffer when frame is not in progress");

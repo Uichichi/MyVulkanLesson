@@ -51,8 +51,10 @@ namespace vkEG {
         pipeline_ = std::make_unique<Pipeline>(device_,pipelineConfig,"simple_shader.vert.spv","simple_shader.frag.spv");
     };
 
-    void SimpleRendersystem::renderObjects(vk::CommandBuffer commandBuffer,std::vector<Object>& objects){
+    void SimpleRendersystem::renderObjects(vk::CommandBuffer commandBuffer,std::vector<Object>& objects,const Camera& camera){
         pipeline_->bind(commandBuffer);
+
+        auto projectionView = camera.getProjection() * camera.getView();
 
         for (auto& obj: objects) {
             //绕y轴旋转
@@ -63,7 +65,8 @@ namespace vkEG {
             SimplePushConstantData push{};
             //颜色从深蓝到浅蓝
             push.color = obj.color_;
-            push.transform = obj.transform_.mat4();
+            //临时cpu处理旋转矩阵
+            push.transform = projectionView * obj.transform_.mat4();
             //推送常量通常用于存储变换矩阵
             commandBuffer.pushConstants(pipelineLayout_,vk::ShaderStageFlagBits::eVertex|vk::ShaderStageFlagBits::eFragment,0,sizeof(SimplePushConstantData),&push);
 

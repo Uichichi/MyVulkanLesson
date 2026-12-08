@@ -6,6 +6,7 @@
 #include <vector>
 #include "memory"
 
+#include "vkEngine/camera.hpp"
 #include "vkEngine/pipeline.hpp"
 #include "vkEngine/object.hpp"
 #include "vkEngine/device.hpp"
@@ -19,7 +20,7 @@ namespace vkEG {
             //删除拷贝构造和移动构造
             SimpleRendersystem(const SimpleRendersystem&) = delete;
             SimpleRendersystem& operator=(const SimpleRendersystem&) = delete;
-            void renderObjects(vk::CommandBuffer commandBuffer,std::vector<Object>& objects);
+            void renderObjects(vk::CommandBuffer commandBuffer,std::vector<Object>& objects,const Camera& camera);
         private:
             void createPipelineLayout();
             void createPipeline(vk::RenderPass renderPass);
