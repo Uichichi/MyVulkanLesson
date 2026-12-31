@@ -3,6 +3,7 @@
 #include "vkEngine/object.hpp"
 #include "vkEngine/simple_rendersystem.hpp"
 #include "vkEngine/camera.hpp"
+#include "vkEngine/keyboard.hpp"
 
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_Z_ZERO_TO_ONE
@@ -11,8 +12,9 @@
 
 #include <memory>
 #include <vector>
+#include <chrono>
 
-
+#define MAX_FRAME_TIME .2f
 
 namespace vkEG {
     NewApp::NewApp(){
@@ -27,8 +29,22 @@ namespace vkEG {
         //camera.setViewDirection(glm::vec3(0.f), glm::vec3(0.5f,0.f,1.f));
         camera.setViewTarget(glm::vec3(-1.f,-2.f,2.f), glm::vec3(0.f,0.f,2.5f));
 
+        auto currentTime = std::chrono::high_resolution_clock::now();
+
+        auto viewerObject = Object::createObject();
+        Keyboard cameraController{};
+
         while (!appWindow.shouldClose()) {
             glfwPollEvents();
+            
+            auto newTime = std::chrono::high_resolution_clock::now();
+            float frameTime = std::chrono::duration<float,std::chrono::seconds::period>(newTime - currentTime).count();
+            currentTime = newTime;
+            frameTime = glm::min(frameTime,MAX_FRAME_TIME);
+
+            cameraController.moveInPlaneXZ(appWindow.getGLFWWindow(),frameTime, viewerObject);
+            camera.setViewYXZ(viewerObject.transform_.translation, viewerObject.transform_.rotation);
+
             float aspect = appRenderer.getAspectRatio();
             //camera.setOrthographicProjection(-aspect, aspect, -1, 1, -1, 1);
             camera.setPerspectiveProjection(glm::radians(50.f), aspect, .1f, 10.f);

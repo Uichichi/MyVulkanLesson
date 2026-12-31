@@ -57,10 +57,11 @@ namespace vkEG {
         auto projectionView = camera.getProjection() * camera.getView();
 
         for (auto& obj: objects) {
-            //绕y轴旋转
+            /*//绕y轴旋转
             obj.transform_.rotation.y = glm::mod(obj.transform_.rotation.y + 0.001f,glm::two_pi<float>());
             //绕x轴旋转
             obj.transform_.rotation.x = glm::mod(obj.transform_.rotation.x + 0.0005f,glm::two_pi<float>());
+            */
 
             SimplePushConstantData push{};
             //颜色从深蓝到浅蓝

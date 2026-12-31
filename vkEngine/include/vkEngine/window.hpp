@@ -17,6 +17,7 @@ namespace vkEG {
             vk::Extent2D getExtent(){return {static_cast<uint32_t>(width_),static_cast<uint32_t>(height_)};}
             bool wasWindowResized(){return framebufferResized_;};
             void resetWindowResizedFlag(){framebufferResized_ = false;};
+            GLFWwindow* getGLFWWindow() const{return window_;};
 
         private:
             static void framebufferResizeCallback(GLFWwindow *window,int width,int height);
